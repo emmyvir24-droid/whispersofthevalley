@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Whispers of the Valley - Prototype</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #0b0503;
+      color: #f5e4c8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 900px;
+      background: radial-gradient(circle at top, #37211a 0, #120806 50%, #050203 100%);
+      border: 2px solid #7c5534;
+      border-radius: 16px;
+      padding: 20px 24px 28px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Marco tipo grimorio */
+    #game-container::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(216, 186, 130, 0.4);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-title {
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f7ddaa;
+    }
+
+    .rune-energy {
+      font-size: 0.8rem;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .rune-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.4);
+      box-shadow: 0 0 8px transparent;
+    }
+
+    .rune-pill.natural.glow {
+      box-shadow: 0 0 8px rgba(139, 202, 109, 0.9);
+      border-color: rgba(139, 202, 109, 0.9);
+      color: #d3f7c5;
+    }
+
+    .rune-pill.industrial.glow {
+      box-shadow: 0 0 8px rgba(133, 191, 232, 0.9);
+      border-color: rgba(133, 191, 232, 0.9);
+      color: #d6ecff;
+    }
+
+    .rune-pill.corrupta.glow {
+      box-shadow: 0 0 8px rgba(211, 76, 87, 0.9);
+      border-color: rgba(211, 76, 87, 0.9);
+      color: #ffd5d8;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      flex: 1 1 120px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-label {
+      min-width: 90px;
+      color: #e9d2a1;
+    }
+
+    .stat-bar {
+      flex: 1;
+      height: 8px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-inner {
+      height: 100%;
+      width: 50%;
+      transition: width 0.25s ease;
+      border-radius: 999px;
+    }
+
+    .stat-inner.energy { background: linear-gradient(90deg,#f8d483,#d8a33e); }
+    .stat-inner.empatia { background: linear-gradient(90deg,#f7a7c0,#fcd8e5); }
+    .stat-inner.habilidad { background: linear-gradient(90deg,#94e3c1,#5cbfa1); }
+    .stat-inner.magia { background: linear-gradient(90deg,#c58cff,#7f4ee6); }
+
+    #text {
+      position: relative;
+      z-index: 1;
+      min-height: 160px;
+      padding: 12px 4px;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    #text p {
+      margin-bottom: 10px;
+    }
+
+    #options {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .option-btn {
+      text-align: left;
+      border-radius: 999px;
+      border: 1px solid rgba(247,221,170,0.18);
+      background: rgba(0,0,0,0.55);
+      padding: 8px 14px;
+      font-size: 0.92rem;
+      color: #f5e4c8;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .option-btn:hover {
+      background: rgba(247,221,170,0.12);
+      border-color: rgba(247,221,170,0.5);
+      transform: translateY(-1px);
+      box-shadow: 0 0 10px rgba(247,221,170,0.1);
+    }
+
+    .small-label {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .input-row input, .input-row select {
+      flex: 1;
+      min-width: 120px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(247,221,170,0.3);
+      background: rgba(0,0,0,0.7);
+      color: #f5e4c8;
+      font-size: 0.9rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      background: rgba(0,0,0,0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .tag span {
+      opacity: 0.7;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 0.7rem;
+      opacity: 0.7;
+      text-align: right;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div class="header-bar">
+      <div class="game-title">Whispers of the Valley</div>
+      <div class="rune-energy">
+        <div id="rune-natural"   class="rune-pill natural">⟡ NATURAL</div>
+        <div id="rune-industrial" class="rune-pill industrial">⟡ INDUSTRIAL</div>
+        <div id="rune-corrupta"   class="rune-pill corrupta">⟡ CORRUPTA</div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-label">Energía</div>
+        <div class="stat-bar"><div id="bar-energia" class="stat-inner energy"></div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Empatía</div>
+        <div class="stat-bar"><div id="bar-empatia" class="stat-inner empatia"></div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Habilidad</div>
+        <div class="stat-bar"><div id="bar-habilidad" class="stat-inner habilidad"></div></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Magia latente</div>
+        <div class="stat-bar"><div id="bar-magia" class="stat-inner magia"></div></div>
+      </div>
+    </div>
+
+    <div id="text"></div>
+    <div id="options"></div>
+
+    <div class="footer">
+      Versión prototipo – Sistema de decisiones, relaciones y finales dinámicos.
+    </div>
+  </div>
+
+  <script>
+    // --- ESTADO DEL JUEGO ---
+    const state = {
+      name: "",
+      gender: "",
+      valleyName: "Auris",
+      attributes: {
+        energia: 5,
+        empatia: 5,
+        habilidad: 4,
+        magia: 2
+      },
+      energyAlignment: {
+        natural: 0,
+        industrial: 0,
+        corrupta: 0
+      },
+      relations: {
+        joshua: 0,
+        boticario: 0,
+        nawo: 0
+      },
+      flags: {
+        metVillage: false,
+        metNim: false,
+        tutorialFarmDone: false
+      }
+    };
+
+    const textEl = document.getElementById("text");
+    const optionsEl = document.getElementById("options");
+
+    function clamp(num, min, max) {
+      return Math.max(min, Math.min(max, num));
+    }
+
+    function updateBars() {
+      const { energia, empatia, habilidad, magia } = state.attributes;
+      document.getElementById("bar-energia").style.width   = clamp(energia * 10, 0, 100)   + "%";
+      document.getElementById("bar-empatia").style.width   = clamp(empatia * 10, 0, 100)   + "%";
+      document.getElementById("bar-habilidad").style.width = clamp(habilidad * 10, 0, 100) + "%";
+      document.getElementById("bar-magia").style.width     = clamp(magia * 10, 0, 100)     + "%";
+
+      const { natural, industrial, corrupta } = state.energyAlignment;
+      const maxVal = Math.max(natural, industrial, corrupta, 1);
+      const rn = document.getElementById("rune-natural");
+      const ri = document.getElementById("rune-industrial");
+      const rc = document.getElementById("rune-corrupta");
+
+      rn.classList.toggle("glow", natural === maxVal && natural > 0);
+      ri.classList.toggle("glow", industrial === maxVal && industrial > 0);
+      rc.classList.toggle("glow", corrupta === maxVal && corrupta > 0);
+    }
+
+    function setText(html) {
+      textEl.innerHTML = html;
+    }
+
+    function clearOptions() {
+      optionsEl.innerHTML = "";
+    }
+
+    function addOption(label, handler) {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.textContent = label;
+      btn.onclick = handler;
+      optionsEl.appendChild(btn);
+    }
+
+    // --- ESCENAS ---
+
+    function sceneIntroTrain() {
+      setText(`
+        <p>Un tren viejo se desliza entre colinas cubiertas de hojas rojizas. El altavoz murmura:</p>
+        <p><em>“Próxima parada: Valle de ${state.valleyName}.”</em></p>
+        <p>En tus manos sostienes una carta arrugada de tu bisabuelo:</p>
+        <p><em>“Escucha sus voces, y protege lo que queda de nosotros.”</em></p>
+        <p>El vagón se balancea, el viento golpea las ventanas y sientes que estás a punto de empezar algo que no entiendes del todo.</p>
+      `);
+      clearOptions();
+      addOption("Bajar del tren y observar el valle.", () => {
+        state.attributes.empatia += 1;
+        sceneCreation();
+      });
+      addOption("Guardar la carta y avanzar sin mirar atrás.", () => {
+        state.attributes.energia += 1;
+        sceneCreation();
+      });
+      addOption("Respirar hondo y preguntarte si fue un error venir.", () => {
+        state.attributes.magia += 1;
+        sceneCreation();
+      });
+      updateBars();
+    }
+
+    function sceneCreation() {
+      setText(`
+        <p>Al pisar el andén, el aire huele a lluvia vieja y tierra húmeda. Un letrero de madera anuncia, gastado:</p>
+        <p><strong>Bienvenido al Valle de ${state.valleyName}</strong></p>
+        <p>Antes de seguir, respiras hondo. Tal vez es momento de recordar quién eres.</p>
+        <div class="small-label">Configura a tu personaje:</div>
+        <div class="input-row">
+          <input id="input-name" type="text" placeholder="Tu nombre..." />
+          <select id="input-gender">
+            <option value="">Género...</option>
+            <option value="mujer">Mujer</option>
+            <option value="hombre">Hombre</option>
+            <option value="no_binario">No binario</option>
+          </select>
+        </div>
+      `);
+      clearOptions();
+      addOption("Continuar hacia la salida del andén.", () => {
+        const nameField = document.getElementById("input-name");
+        const genderField = document.getElementById("input-gender");
+        state.name = nameField.value.trim() || "Evan";
+        state.gender = genderField.value || "no_especificado";
+        sceneArrivalFarm();
+      });
+      updateBars();
+    }
+
+    function sceneArrivalFarm() {
+      setText(`
+        <p>Sigues el camino de grava hasta una colina donde se levanta lo que alguna vez fue una granja.</p>
+        <p>Ahora solo ves <strong>maleza</strong>, <strong>vallas rotas</strong> y un espantapájaros inclinado hacia un lado.</p>
+        <p>En la puerta del porche hay otra nota con la letra del bisabuelo:</p>
+        <p><em>“No confíes en lo que ves. La tierra recuerda más de lo que muestra.”</em></p>
+        <p>${state.name} toma aire. Es momento de empezar.</p>
+        <p><span class="tag"><span>Misiones activas:</span> La tierra abandonada (Tutorial)</span></p>
+      `);
+      clearOptions();
+      addOption("Empezar a limpiar la entrada de la granja.", () => {
+        state.attributes.energia -= 1;
+        state.attributes.habilidad += 1;
+        sceneFarmTutorial();
+      });
+      addOption("Explorar primero alrededor, sin tocar nada aún.", () => {
+        state.attributes.magia += 1;
+        sceneFarmTutorial();
+      });
+      updateBars();
+    }
+
+    function sceneFarmTutorial() {
+      state.flags.tutorialFarmDone = true;
+      setText(`
+        <p>Empuñas las herramientas que encontraste junto a la puerta: una azada vieja, una pala y un cubo oxidado.</p>
+        <p>Mientras cortas la maleza, pequeñas chispas verdosas se elevan desde la tierra, como <strong>luciérnagas de energía</strong> que se deshacen en el aire.</p>
+        <p>Una voz lejana susurra entre el viento:</p>
+        <p><em>“Despierta la tierra… siente su pulso… cada raíz recuerda…”</em></p>
+        <p>Junto al espantapájaros, descubres un pequeño cofre enterrado a medias.</p>
+      `);
+      clearOptions();
+      addOption("Abrir el cofre.", () => {
+        state.energyAlignment.natural += 1;
+        state.attributes.magia += 1;
+        sceneFarmChest();
+      });
+      addOption("Ignorar el cofre por ahora y seguir limpiando.", () => {
+        state.attributes.habilidad += 1;
+        sceneFarmSkipChest();
+      });
+      updateBars();
+    }
+
+    function sceneFarmChest() {
+      setText(`
+        <p>Dentro del cofre encuentras <strong>semillas envueltas en tela</strong> y un pequeño amuleto de madera con un símbolo circular.</p>
+        <p>Cuando sostienes el amuleto, sientes un ligero zumbido, como si algo debajo de la granja reaccionara.</p>
+        <p>Plantas las semillas con cuidado y las riegas. A medida que el agua toca la tierra, las raíces brillan brevemente en tonos dorados.</p>
+        <p>Un susurro suave llega desde el suelo:</p>
+        <p><em>“Él también cuidó de nosotros…”</em></p>
+      `);
+      clearOptions();
+      addOption("Observar el cielo mientras cae la tarde.", () => {
+        state.energyAlignment.natural += 1;
+        sceneGoVillageIntro();
+      });
+      addOption("Volver dentro de la casa para revisar más cosas.", () => {
+        state.attributes.habilidad += 1;
+        sceneGoVillageIntro();
+      });
+      updateBars();
+    }
+
+    function sceneFarmSkipChest() {
+      setText(`
+        <p>Decides ignorar el cofre. Prefieres avanzar rápido: cortas hierbas, rompes piedras, despejas un pequeño huerto.</p>
+        <p>El cansancio se acumula en los hombros. La tierra responde, pero algo en el aire se siente… contenido.</p>
+        <p>Mientras el sol se esconde, un murmullo apenas audible se disuelve entre las hojas secas.</p>
+      `);
+      clearOptions();
+      addOption("Mañana será momento de hablar con el pueblo.", () => {
+        state.energyAlignment.industrial += 1;
+        sceneGoVillageIntro();
+      });
+      updateBars();
+    }
+
+    function sceneGoVillageIntro() {
+      setText(`
+        <p>Con parte del terreno despejado y la noche acercándose, recuerdas que necesitarás herramientas, comida y quizás… respuestas.</p>
+        <p>El pueblo está a unos minutos caminando colina abajo.</p>
+        <p>Las luces de las casas empiezan a encenderse una a una.</p>
+      `);
+      clearOptions();
+      addOption("Ir al pueblo de inmediato.", () => {
+        sceneVillage();
+      });
+      addOption("Quedarte un momento en silencio, escuchando la noche.", () => {
+        state.attributes.magia += 1;
+        state.energyAlignment.natural += 1;
+        sceneVillage();
+      });
+      updateBars();
+    }
+
+    function sceneVillage() {
+      state.flags.metVillage = true;
+      setText(`
+        <p>El pueblo del valle te recibe con calles de piedra y faroles de aceite. Pocas personas caminan a esta hora.</p>
+        <p>Escuchas una fragua a lo lejos y el aroma de hierbas secas te guía hasta una pequeña botica.</p>
+        <p>También notas un cartel moderno y brillante con el logo de <strong>NeoCorp</strong> colocado torpemente en la plaza.</p>
+      `);
+      clearOptions();
+      addOption("Visitar la herrería (Joshua).", () => {
+        state.relations.joshua += 1;
+        sceneJoshua();
+      });
+      addOption("Entrar a la botica.", () => {
+        state.relations.boticario += 1;
+        sceneBoticario();
+      });
+      addOption("Acercarte al representante elegante junto al cartel de NeoCorp.", () => {
+        state.relations.nawo += 1;
+        sceneNawo();
+      });
+      updateBars();
+    }
+
+    function sceneJoshua() {
+      setText(`
+        <p>La herrería brilla en tonos naranjas por el fuego. Dentro, una figura robusta levanta la vista.</p>
+        <p><strong>Joshua</strong> deja el martillo y te mira de arriba abajo.</p>
+        <p>—Así que tú eres ${state.name}, el de la granja vieja. —dice— Pensé que era un rumor.</p>
+      `);
+      clearOptions();
+      addOption("“Vine a trabajar, no a hacer ruido.”", () => {
+        state.relations.joshua += 1;
+        state.attributes.habilidad += 1;
+        sceneVillageHub();
+      });
+      addOption("“Solo quiero entender qué está pasando en este valle.”", () => {
+        state.relations.joshua += 2;
+        state.attributes.empatia += 1;
+        sceneVillageHub();
+      });
+      addOption("“¿Te molesta que haya venido?”", () => {
+        state.relations.joshua += 1;
+        state.attributes.magia += 1;
+        sceneVillageHub();
+      });
+      updateBars();
+    }
+
+    function sceneBoticario() {
+      setText(`
+        <p>La botica huele a hojas secas, flores y algo antiguo que no puedes nombrar.</p>
+        <p>El <strong>boticario</strong> te mira como si ya te conociera.</p>
+        <p>—La tierra te reconoce aunque tú no lo sepas. Si encuentras hierbas cerca del río, tráemelas. Yo te enseñaré algo a cambio.</p>
+        <p>Has desbloqueado una misión secundaria: <strong>“Eco de las Hierbas”</strong>.</p>
+      `);
+      clearOptions();
+      addOption("Aceptar la misión con respeto.", () => {
+        state.relations.boticario += 2;
+        state.energyAlignment.natural += 1;
+        state.attributes.magia += 1;
+        sceneVillageHub();
+      });
+      addOption("Aceptar solo por la recompensa.", () => {
+        state.relations.boticario += 1;
+        state.energyAlignment.industrial += 1;
+        sceneVillageHub();
+      });
+      updateBars();
+    }
+
+    function sceneNawo() {
+      setText(`
+        <p>Junto al cartel de NeoCorp, un joven de traje impecable sonríe al verte.</p>
+        <p>—Debes ser ${state.name}. Soy <strong>Nawo</strong>, enviado de NeoCorp. Este valle tiene potencial… desperdiciado. Podemos cambiar eso.</p>
+      `);
+      clearOptions();
+      addOption("Escuchar con interés las promesas de progreso.", () => {
+        state.relations.nawo += 2;
+        state.energyAlignment.industrial += 2;
+        sceneVillageHub();
+      });
+      addOption("Cuestionar qué le pasará al valle con tanta máquina.", () => {
+        state.relations.nawo += 1;
+        state.energyAlignment.natural += 1;
+        state.attributes.empatia += 1;
+        sceneVillageHub();
+      });
+      addOption("Responder con frialdad: “No confío en corporaciones.”", () => {
+        state.relations.nawo -= 1;
+        state.energyAlignment.natural += 1;
+        sceneVillageHub();
+      });
+      updateBars();
+    }
+
+    function sceneVillageHub() {
+      setText(`
+        <p>La noche cae sobre el pueblo. Un grupo de aldeanos se reúne en la plaza, discutiendo en voz alta.</p>
+        <p>Algunos mencionan la llegada de NeoCorp como una salvación. Otros hablan de árboles enfermos y ríos cambiando de color.</p>
+        <p>Tu nombre empieza a circular entre susurros. Eres “la persona de la vieja granja”.</p>
+      `);
+      clearOptions();
+      addOption("Defender la idea de proteger el valle por encima de todo.", () => {
+        state.energyAlignment.natural += 2;
+        state.attributes.empatia += 1;
+        sceneNightWhispersIntro();
+      });
+      addOption("Hablar de equilibrio entre progreso y tradición.", () => {
+        state.energyAlignment.industrial += 1;
+        state.energyAlignment.natural += 1;
+        sceneNightWhispersIntro();
+      });
+      addOption("Apoyar abiertamente a NeoCorp como solución a los problemas.", () => {
+        state.energyAlignment.industrial += 2;
+        state.attributes.habilidad += 1;
+        sceneNightWhispersIntro();
+      });
+      updateBars();
+    }
+
+    function sceneNightWhispersIntro() {
+      setText(`
+        <p>Esa noche, ya de vuelta en la granja, el viento suena distinto.</p>
+        <p>Cuando te quedas quieto entre los cultivos recién plantados, escuchas algo más que hojas.</p>
+        <p>Son <strong>susurros</strong>: capas de voces antiguas superpuestas.</p>
+      `);
+      clearOptions();
+      addOption("Seguir el murmullo hacia el bosque.", () => {
+        state.attributes.magia += 1;
+        state.flags.metNim = true;
+        state.energyAlignment.natural += 1;
+        sceneNim();
+      });
+      addOption("Ignorar los susurros y dormir. Mañana trabajarás más duro.", () => {
+        state.attributes.energia += 1;
+        state.energyAlignment.industrial += 1;
+        sceneEarlyBranching();
+      });
+      updateBars();
+    }
+
+    function sceneNim() {
+      setText(`
+        <p>Un brillo verde te guía entre los árboles hasta un <strong>círculo de piedras antiguas</strong>.</p>
+        <p>Allí aparece una pequeña figura translúcida, flotando.</p>
+        <p>—Ah, así que tú eres el nuevo guardián… —dice el duende— Más te vale saber lo que haces.</p>
+        <p>Se presenta como <strong>Nim</strong> y deja en tus manos un fragmento brillante: <strong>Eco del Valle</strong>.</p>
+        <p><em>“El valle te observa. A partir de ahora, tus decisiones afectan a los demás.”</em></p>
+      `);
+      clearOptions();
+      addOption("Aceptar el rol y escuchar más sobre la magia del valle.", () => {
+        state.energyAlignment.natural += 2;
+        state.attributes.magia += 1;
+        sceneEarlyBranching();
+      });
+      addOption("Tomar el Eco del Valle, pero mantener distancia de los espíritus.", () => {
+        state.energyAlignment.natural += 1;
+        state.energyAlignment.industrial += 1;
+        sceneEarlyBranching();
+      });
+      updateBars();
+    }
+
+    // Rama temprana: según alineaciones, saltamos directo a un tipo de final de prototipo
+    function sceneEarlyBranching() {
+      const { natural, industrial, corrupta } = state.energyAlignment;
+
+      // Pequeño cálculo para este prototipo
+      if (natural >= industrial && natural >= corrupta) {
+        sceneGoodEnding();
+      } else if (industrial >= natural && industrial >= corrupta) {
+        sceneNeutralEnding();
+      } else {
+        sceneDarkEnding();
+      }
+    }
+
+    function sceneGoodEnding() {
+      setText(`
+        <p>Con el paso de las semanas, tus actos inclinan el corazón del valle hacia la armonía.</p>
+        <p>Las hojas recuperan un brillo dorado, los aldeanos se organizan y las máquinas de NeoCorp retroceden ante una comunidad unida.</p>
+        <p>Seraphine se manifiesta por fin ante ti, completa:</p>
+        <p><em>“Has escuchado nuestros susurros. No todos lo hacen.”</em></p>
+        <p>Los <strong>Guardianes de Piedra</strong> abren los ojos, iluminando el bosque en verde y oro.</p>
+        <p><strong>Te conviertes en el nuevo Guardián del Valle.</strong></p>
+      `);
+      clearOptions();
+      addOption("Ver epílogo del Guardián.", () => sceneEpilogue("guardian"));
+      addOption("Volver al inicio y tomar otras decisiones.", () => resetGame());
+      updateBars();
+    }
+
+    function sceneNeutralEnding() {
+      setText(`
+        <p>NeoCorp instala parte de sus máquinas, y el pueblo acepta acuerdos difíciles.</p>
+        <p>El valle no muere, pero tampoco florece como antes. Los espíritus se vuelven más silenciosos, observando desde la distancia.</p>
+        <p>Tus cultivos sobreviven, tus vecinos siguen adelante. No es el final perfecto… pero tampoco el peor.</p>
+        <p><strong>Te conviertes en un guardián silencioso, sosteniendo un equilibrio frágil.</strong></p>
+      `);
+      clearOptions();
+      addOption("Ver epílogo del Sobreviviente.", () => sceneEpilogue("sobreviviente"));
+      addOption("Volver al inicio y buscar otro camino.", () => resetGame());
+      updateBars();
+    }
+
+    function sceneDarkEnding() {
+      setText(`
+        <p>Los contratos firmados, las máquinas encendidas y las decisiones tomadas sellan el destino del valle.</p>
+        <p>NeoCorp domina las colinas con torres, luces artificiales y humo constante.</p>
+        <p>Los árboles se vuelven grises, los ríos pierden su canto. Los susurros del bosque se apagan uno a uno.</p>
+        <p><strong>Asciendes como figura influyente en el nuevo orden del valle.</strong></p>
+        <p>Pero en las noches más silenciosas, sientes miradas invisibles y una frase que no te deja en paz:</p>
+        <p><em>“Ganaste el mundo… pero, ¿qué perdiste?”</em></p>
+      `);
+      clearOptions();
+      addOption("Ver epílogo del Acuerdo.", () => sceneEpilogue("acuerdo"));
+      addOption("Reiniciar y escuchar otros susurros.", () => resetGame());
+      updateBars();
+    }
+
+    function sceneEpilogue(type) {
+      let epilogueText = "";
+      if (type === "guardian") {
+        epilogueText = `
+          <p>El valle te responde con colores vivos: verdes intensos, cielos limpios y luces etéreas sobre los cultivos.</p>
+          <p>La música del viento se mezcla con las voces de los espíritus, ya en paz.</p>
+          <p>Los aldeanos cuentan historias sobre ti alrededor del fuego, no como un héroe perfecto, sino como alguien que eligió escuchar.</p>
+        `;
+      } else if (type === "sobreviviente") {
+        epilogueText = `
+          <p>Los amaneceres siguen llegando, aunque el horizonte tenga siluetas de metal.</p>
+          <p>Sabes que tus decisiones salvaron parte del valle, pero también que hubo cosas que nunca volverán.</p>
+          <p>Caminas entre surcos de tierra y huellas de neumáticos, intentando que al menos la memoria no se pierda.</p>
+        `;
+      } else {
+        epilogueText = `
+          <p>El cielo permanece nublado, iluminado por destellos fríos de estructuras metálicas.</p>
+          <p>En los rincones más oscuros, aún queda una brizna de magia, pero te mira con recelo.</p>
+          <p>Tu nombre es respetado en las oficinas de NeoCorp… y susurrado con tristeza entre los pocos viejos que recuerdan cómo era el valle antes.</p>
+        `;
+      }
+
+      setText(epilogueText);
+      clearOptions();
+      addOption("Reiniciar la historia del valle.", () => resetGame());
+      updateBars();
+    }
+
+    function resetGame() {
+      state.name = "";
+      state.gender = "";
+      state.valleyName = "Auris";
+      state.attributes = { energia: 5, empatia: 5, habilidad: 4, magia: 2 };
+      state.energyAlignment = { natural: 0, industrial: 0, corrupta: 0 };
+      state.relations = { joshua: 0, boticario: 0, nawo: 0 };
+      state.flags = { metVillage: false, metNim: false, tutorialFarmDone: false };
+      updateBars();
+      sceneIntroTrain();
+    }
+
+    // Iniciar juego
+    updateBars();
+    sceneIntroTrain();
+  </script>
+</body>
+</html>
